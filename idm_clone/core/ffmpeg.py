@@ -12,18 +12,30 @@ from utils.paths import bundled_bin_dir
 
 
 def _bundled(name):
-    candidate = bundled_bin_dir() / name
-    try:
-        if candidate.is_file() and os.access(str(candidate), os.X_OK):
-            return str(candidate)
-    except OSError:
-        pass
+    names = [name]
+    if os.name == "nt" and not name.lower().endswith(".exe"):
+        names.insert(0, name + ".exe")
+    for n in names:
+        candidate = bundled_bin_dir() / n
+        try:
+            if candidate.is_file() and (os.name == "nt" or os.access(str(candidate), os.X_OK)):
+                return str(candidate)
+        except OSError:
+            pass
     return None
 
 
 def resolve(name="ffmpeg"):
     """Return an absolute path to ``name``, or None if it cannot be found."""
-    return _bundled(name) or shutil.which(name)
+    bundled = _bundled(name)
+    if bundled:
+        return bundled
+    found = shutil.which(name)
+    if found:
+        return found
+    if os.name == "nt" and not name.lower().endswith(".exe"):
+        return shutil.which(name + ".exe")
+    return None
 
 
 def ffmpeg_path():
