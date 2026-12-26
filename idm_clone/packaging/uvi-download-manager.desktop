@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=UVI — Download Manager
+GenericName=Download Manager
+Comment=Accelerated downloads, media grabbing and torrents
+Exec=uvi
+Icon=uvi
+Terminal=false
+Categories=Network;FileTransfer;GTK;
+Keywords=download;manager;video;audio;torrent;youtube;
+StartupNotify=true
+StartupWMClass=UVI

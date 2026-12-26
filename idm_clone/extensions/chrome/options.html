@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>UVI — Download Manager - Capture Settings</title>
+<style>
+  body { margin: 20px; font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3; max-width: 600px; }
+  h1 { font-size: 18px; color: #2ea043; margin-bottom: 4px; }
+  p { font-size: 13px; color: #8b949e; margin-top: 0; }
+  .group { margin-bottom: 16px; }
+  label { display: block; font-size: 13px; margin-bottom: 6px; color: #e6edf3; }
+  textarea { width: 100%; height: 200px; background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 4px; padding: 8px; font-family: monospace; font-size: 12px; resize: vertical; }
+  input[type=password] { width: 100%; background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 4px; padding: 8px; font-family: monospace; font-size: 12px; box-sizing: border-box; }
+  p.hint { font-size: 12px; line-height: 1.5; margin: 6px 0 8px; }
+  .btn { padding: 8px 20px; border: none; background: #2ea043; color: #fff; border-radius: 4px; cursor: pointer; font-size: 13px; margin-right: 8px; }
+  .btn:hover { background: #3fb950; }
+  .btn.secondary { background: #21262d; border: 1px solid #30363d; }
+  .btn.secondary:hover { background: #30363d; }
+  #saved { color: #2ea043; font-size: 12px; display: none; margin-left: 8px; }
+</style>
+</head>
+<body>
+  <h1>UVI — Download Manager Capture Settings</h1>
+  <p>File extensions to intercept and send to UVI — Download Manager (one per line).</p>
+
+  <div class="group">
+    <label for="extensions">Captured Extensions:</label>
+    <textarea id="extensions" spellcheck="false"></textarea>
+  </div>
+
+  <div class="group">
+    <label for="apiToken">API Token:</label>
+    <input id="apiToken" type="password" spellcheck="false" autocomplete="off"
+           placeholder="paste the contents of ~/.idm_clone/browser_token">
+    <p class="hint">
+      Required so only this extension can queue downloads. The token file is
+      created the first time UVI — Download Manager starts. Leave blank to disable capture.
+    </p>
+    <button class="btn secondary" id="copyPath">Show token file path</button>
+  </div>
+
+  <div>
+    <button class="btn" id="save">Save</button>
+    <button class="btn secondary" id="reset">Reset to defaults</button>
+    <span id="saved">✓ Saved</span>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

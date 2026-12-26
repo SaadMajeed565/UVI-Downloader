@@ -1,0 +1,74 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: UVI — Download Manager
+Comment: This package was assembled from a local build; no upstream URL is
+ declared yet.
+
+Files: *
+Copyright: 2026 Saad Majeed
+License: LicenseRef-Proprietary
+ This is the application's own source. Replace this stanza, or add the license
+ you intend to publish the application under, before distributing.
+
+Files: usr/lib/uvi/_internal/PySide6/*
+ usr/lib/uvi/_internal/shiboken6/*
+ usr/lib/uvi/_internal/Qt6/lib/*
+Copyright: 2014-2026 The Qt Company Ltd. and other contributors
+ The Qt for Python bindings and the Qt 6 runtime shipped in the wheels.
+License: LGPL-3.0-only
+ The wheels are offered as LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only; this
+ package uses them under the LGPL-3.0 terms.
+ The PyInstaller PySide6 hooks deploy the shared LGPL build of Qt, so the
+ libraries remain replaceable by the user (the LGPL-3.0 relinking right).
+ .
+ OUTSTANDING: the LGPL-3.0 section 4 obligation to convey, or offer in writing
+ for at least three years, the Corresponding Source of the exact PySide6/Qt 6
+ version in this package has NOT been discharged. Add either a source offer
+ identifying PySide6-Essentials 6.11.2 and the matching Qt 6 patch level, or
+ reference the exact upstream sources, before distributing this package.
+
+Files: usr/lib/uvi/_internal/yt_dlp/*
+Copyright: 2021-2026 yt-dlp contributors
+License: Unlicense
+ This is a dedication to the public domain under The Unlicense. Verified from
+ the upstream project's declared license, not from package metadata, which
+ carries no License field.
+
+Files: usr/lib/uvi/_internal/libtorrent*
+Copyright: 2003-2026 Arvid Norberg and libtorrent contributors
+License: BSL-1.0
+  libtorrent 2.0.11 is distributed under the Boost Software License 1.0, verified
+  from the upstream LICENSE at tag v2.0.11. The installed wheel's metadata
+  reports "BSD" only because upstream bindings/python/setup.py hardcodes that
+  string; it is not the license of the code.
+  .
+  The upstream LICENSE also carries third-party notices for code borrowed from
+  other projects, which include at least: BSD-3-Clause, Zlib, APSL-2.0 and
+  BSD-4-Clause portions. Those notices must ship alongside this stanza.
+  .
+  OUTSTANDING: the bundled third-party notices listed above have not yet been
+  added to this directory. Add the upstream LICENSE verbatim before distributing.
+
+Files: usr/lib/uvi/_internal/requests/*
+ usr/lib/uvi/_internal/urllib3/*
+ usr/lib/uvi/_internal/charset_normalizer*
+ usr/lib/uvi/_internal/idna*
+ usr/lib/uvi/_internal/certifi*
+Copyright: various
+License: Apache-2.0
+  requests, urllib3, charset-normalizer, idna and certifi are Apache-2.0.
+
+Files: usr/lib/uvi/_internal/curl_cffi*
+Copyright: 2022-2026 Yifei Kong and curl_cffi contributors
+License: MIT
+  Pulled in as a dependency of yt-dlp. The wheel carries its own copy of the
+  license at usr/lib/uvi/_internal/curl_cffi-*.dist-info/licenses/LICENSE.
+
+Files: usr/lib/uvi/*
+Copyright: 2006-2026 the bootloader runtime
+License: GPL-2.0-or-later with exception
+ The PyInstaller bootloader. PyInstaller is distributed with the explicit
+ exception that permits it to bundle and distribute non-free programs, so this
+ package may be distributed under its own terms.
+ .
+ OUTSTANDING: the full text of the PyInstaller license and exception is not yet
+ included. Add it to this directory before distributing.

@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.py[cod]
+*.so
+.DS_Store
+.vscode/
+.idea/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+idm_clone/core/_vendor/yt_dlp/
+idm_clone/core/_vendor/yt_dlp-*.dist-info/
+idm_clone/core/_vendor/yt_dlp-*.data/
