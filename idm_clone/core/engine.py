@@ -23,8 +23,8 @@ class DownloadTask:
     STATE_FILE = str(CONFIG_DIR / "state.json")
     DEFAULT_DIR = str(Path.home() / "Downloads" / "UVI")
     MIN_SEGMENT_SIZE = 512 * 1024
-    MAX_SEGMENTS = 16
-    DEFAULT_SEGMENTS = 4
+    MAX_SEGMENTS = 32
+    DEFAULT_SEGMENTS = 8
 
     def __init__(self, url, filename=None, download_dir=None, segments=None,
                  speed_limit=0, proxy: ProxyConfig = None, priority=1):
@@ -248,11 +248,9 @@ class DownloadTask:
             self._segment_speeds.clear()
             self._pending_ranges.clear()
             self._segment_downloaders.clear()
-            fast_count = max(1, self.segment_count if self.total_size > 50 * 1048576 else
-                             2 if self.total_size > 5 * 1048576 else 1)
-            actual_workers = min(fast_count, self.total_size // max(1, self.MIN_SEGMENT_SIZE))
-            actual_workers = max(1, min(actual_workers, self.MAX_SEGMENTS, self.segment_count))
-            self.segment_count = actual_workers
+            # Use configured/adaptive segment_count, but keep segments reasonably sized.
+            max_by_size = max(1, self.total_size // max(1, self.MIN_SEGMENT_SIZE))
+            self.segment_count = max(1, min(self.segment_count, self.MAX_SEGMENTS, max_by_size))
             self._allocate_segments(preserve_existing=False)
         else:
             self._segment_downloaders.clear()
