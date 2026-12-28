@@ -1,6 +1,8 @@
+import json
 import sys
 
 from core.ffmpeg import available as _ffmpeg_available
+from utils.paths import settings_file
 
 _log = lambda msg: print(f"[media_detector] {msg}", file=sys.stderr, flush=True)
 
@@ -12,6 +14,24 @@ except ImportError:
     pass
 
 _FFMPEG_AVAILABLE = _ffmpeg_available()
+
+
+def _yt_auth_opts():
+    """Optional YouTube/site auth settings from app config."""
+    try:
+        with open(settings_file()) as f:
+            settings = json.load(f)
+    except Exception:
+        return {}
+    opts = {}
+    cookiefile = (settings.get("yt_cookies_file") or "").strip()
+    cookies_from_browser = (settings.get("yt_cookies_from_browser") or "").strip()
+    if cookiefile:
+        opts["cookiefile"] = cookiefile
+    if cookies_from_browser:
+        # yt-dlp accepts BROWSER[:PROFILE]
+        opts["cookiesfrombrowser"] = (cookies_from_browser,)
+    return opts
 
 
 def is_available():
@@ -29,6 +49,7 @@ def extract_info(url, timeout=30):
         "socket_timeout": timeout,
         "noplaylist": False,
     }
+    opts.update(_yt_auth_opts())
 
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
@@ -49,6 +70,7 @@ def extract_formats(url, timeout=30):
         "noplaylist": True,
         "socket_timeout": timeout,
     }
+    opts.update(_yt_auth_opts())
 
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
@@ -77,6 +99,7 @@ def detect_media_type(url):
         "playlist_items": "1:1",
         "socket_timeout": 15,
     }
+    opts.update(_yt_auth_opts())
 
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
@@ -154,6 +177,20 @@ def _extract_batch_via_ytdlp(url, end, on_batch=None):
         "--flat-playlist", "--quiet", "--no-warnings",
         "--ignore-errors", "--no-download",
         "--playlist-end", str(end),
+    ]
+    # Auth options (cookies) for YouTube/other sites when needed.
+    try:
+        with open(settings_file()) as f:
+            _s = json.load(f)
+    except Exception:
+        _s = {}
+    cookiefile = (_s.get("yt_cookies_file") or "").strip()
+    cookies_from_browser = (_s.get("yt_cookies_from_browser") or "").strip()
+    if cookiefile:
+        cmd += ["--cookies", cookiefile]
+    if cookies_from_browser:
+        cmd += ["--cookies-from-browser", cookies_from_browser]
+    cmd += [
         "--print", "%(id)s|%(title)s|%(duration)s|%(webpage_url)s|%(thumbnail)s",
         url,
     ]

@@ -5,7 +5,7 @@ import threading
 from pathlib import Path
 
 from core.ffmpeg import ffmpeg_path
-from utils.paths import CONFIG_DIR
+from utils.paths import CONFIG_DIR, settings_file
 
 try:
     import yt_dlp
@@ -114,6 +114,19 @@ class MediaDownloadTask:
             "merge_output_format": "mp4",
             "ffmpeg_location": _FFMPEG_PATH or "ffmpeg",
         }
+
+        # Optional site auth (helps with YouTube "confirm you're not a bot" etc.)
+        try:
+            with open(settings_file()) as f:
+                _s = json.load(f)
+        except Exception:
+            _s = {}
+        cookiefile = (_s.get("yt_cookies_file") or "").strip()
+        cookies_from_browser = (_s.get("yt_cookies_from_browser") or "").strip()
+        if cookiefile:
+            opts["cookiefile"] = cookiefile
+        if cookies_from_browser:
+            opts["cookiesfrombrowser"] = (cookies_from_browser,)
 
         if self.playlist:
             opts["ignoreerrors"] = True

@@ -86,6 +86,9 @@ DEFAULTS = {
     "auto_shutdown": {"mode": "off", "delay": 30},
     "browser_integration": True,
     "window_geometry": None,
+    # Optional yt-dlp auth (for YouTube bot-check / logged-in sites)
+    "yt_cookies_file": "",
+    "yt_cookies_from_browser": "",
 }
 
 ACTIVE_STATES = ("downloading", "connecting", "queued", "resuming")
