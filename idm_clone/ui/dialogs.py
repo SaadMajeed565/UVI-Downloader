@@ -424,28 +424,59 @@ class AddUrlDialog(QDialog):
             probe["note"] = "yt-dlp unavailable — downloading the file directly"
             return probe
 
-        result = media_detector.detect_media_type(url)
-        dtype = result.get("type")
-        if dtype == "playlist":
-            return {"type": "playlist", "playlist": result.get("playlist")}
-        if dtype == "both":
-            return {
-                "type": "both",
-                "video": result.get("video"),
-                "playlist": result.get("playlist"),
-            }
-        if dtype == "single":
+        # Fast path: for most video URLs (non-playlist), extract formats once.
+        # This avoids a second yt-dlp extraction pass.
+        from urllib.parse import parse_qs, urlparse
+        parsed = urlparse(url)
+        qs = parse_qs(parsed.query)
+        is_playlist_url = "list" in qs or "/playlist" in parsed.path.lower()
+        has_video_id = bool(qs.get("v")) or "youtu.be" in parsed.netloc.lower()
+
+        if not is_playlist_url or has_video_id:
             fetched, _err = media_detector.extract_formats(url)
             if fetched and fetched.get("formats"):
                 from core.media_detector import build_stream_rows
 
                 rows = build_stream_rows(fetched)
                 if rows:
-                    return {
+                    result = {
                         "type": "media",
                         "info": fetched,
                         "presets": rows,
                     }
+                    # Only check for playlist when URL clearly indicates one.
+                    if is_playlist_url and has_video_id:
+                        playlist = media_detector.detect_media_type(url)
+                        if playlist.get("type") in ("playlist", "both") and playlist.get("playlist"):
+                            return {
+                                "type": "both",
+                                "video": fetched,
+                                "playlist": playlist.get("playlist"),
+                                "presets": rows,
+                                "info": fetched,
+                            }
+                    return result
+
+        # Playlist-only or ambiguous URL: detect type.
+        result = media_detector.detect_media_type(url)
+        dtype = result.get("type")
+        if dtype == "playlist":
+            return {"type": "playlist", "playlist": result.get("playlist")}
+        if dtype == "both":
+            # Reuse already-known video info if possible.
+            video = result.get("video")
+            fetched = None
+            if video and video.get("formats"):
+                fetched = video
+            else:
+                fetched, _err = media_detector.extract_formats(url)
+            if fetched and fetched.get("formats"):
+                from core.media_detector import build_stream_rows
+                rows = build_stream_rows(fetched)
+                if rows:
+                    return {"type": "both", "video": fetched, "playlist": result.get("playlist"), "info": fetched, "presets": rows}
+            return {"type": "playlist", "playlist": result.get("playlist")}
+
         probe = self._probe_direct(url)
         probe["type"] = "direct"
         return probe
