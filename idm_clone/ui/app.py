@@ -73,7 +73,7 @@ DEFAULTS = {
     "download_dir": str(Path.home() / "Downloads" / "UVI"),
     "clipboard_monitor": True,
     "max_concurrent": 3,
-    "segments": 4,
+    "segments": 8,
     "max_retries": 5,
     "global_speed_limit": 0,
     "per_download_limit": 0,

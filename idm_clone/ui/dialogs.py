@@ -237,8 +237,8 @@ class AddUrlDialog(QDialog):
         form.addRow("Save to", dir_wrap)
 
         self.segments_spin = QSpinBox()
-        self.segments_spin.setRange(1, 16)
-        self.segments_spin.setValue(self.default_segments)
+        self.segments_spin.setRange(1, 32)
+        self.segments_spin.setValue(min(max(int(self.default_segments), 1), 32))
         self.segments_spin.setSuffix(" connections")
         form.addRow("Connections", self.segments_spin)
 
@@ -996,8 +996,8 @@ class SettingsDialog(QDialog):
         form.addRow("Simultaneous downloads", self.concurrent_spin)
 
         self.segments_spin = QSpinBox()
-        self.segments_spin.setRange(1, 16)
-        self.segments_spin.setValue(int(self._settings.get("segments", 4)))
+        self.segments_spin.setRange(1, 32)
+        self.segments_spin.setValue(min(max(int(self._settings.get("segments", 8)), 1), 32))
         self.segments_spin.setSuffix(" per file")
         form.addRow("Default connections", self.segments_spin)
 
