@@ -128,6 +128,13 @@ class MediaDownloadTask:
         if cookies_from_browser:
             opts["cookiesfrombrowser"] = (cookies_from_browser,)
 
+        # JS runtime for YouTube n-challenge/EJS (node/deno/bun).
+        import shutil
+        for _rt in ("node", "deno", "bun", "nodejs"):
+            if shutil.which(_rt):
+                opts["js_runtimes"] = {("node" if _rt == "nodejs" else _rt): {}}
+                break
+
         if self.playlist:
             opts["ignoreerrors"] = True
             if self.playlist_items:

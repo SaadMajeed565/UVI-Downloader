@@ -16,6 +16,17 @@ except ImportError:
 _FFMPEG_AVAILABLE = _ffmpeg_available()
 
 
+def _js_runtime_opts():
+    """Enable JS runtime for YouTube n-challenge solving when available."""
+    import shutil
+    for name in ("node", "deno", "bun", "nodejs"):
+        if shutil.which(name):
+            # yt-dlp Python API expects {runtime_name: {config}}
+            runtime = "node" if name == "nodejs" else name
+            return {"js_runtimes": {runtime: {}}}
+    return {}
+
+
 def _yt_auth_opts():
     """Optional YouTube/site auth settings from app config."""
     try:
@@ -31,6 +42,7 @@ def _yt_auth_opts():
     if cookies_from_browser:
         # yt-dlp accepts BROWSER[:PROFILE]
         opts["cookiesfrombrowser"] = (cookies_from_browser,)
+    opts.update(_js_runtime_opts())
     return opts
 
 
@@ -190,6 +202,12 @@ def _extract_batch_via_ytdlp(url, end, on_batch=None):
         cmd += ["--cookies", cookiefile]
     if cookies_from_browser:
         cmd += ["--cookies-from-browser", cookies_from_browser]
+    # JS runtime helps YouTube extraction (n challenge / EJS).
+    import shutil
+    for _rt in ("node", "deno", "bun", "nodejs"):
+        if shutil.which(_rt):
+            cmd += ["--js-runtimes", "node" if _rt == "nodejs" else _rt]
+            break
     cmd += [
         "--print", "%(id)s|%(title)s|%(duration)s|%(webpage_url)s|%(thumbnail)s",
         url,
