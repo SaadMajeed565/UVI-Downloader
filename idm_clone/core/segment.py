@@ -27,7 +27,7 @@ class SegmentDownloader:
     MAX_RETRIES = 5
     RETRY_DELAYS = [1, 2, 4, 8, 16]
 
-    def __init__(self, url, segment, temp_path, session, speed_limiter=None, proxy=None, progress_cb=None):
+    def __init__(self, url, segment, temp_path, session, speed_limiter=None, proxy=None, progress_cb=None, allow_range=True):
         self.url = url
         self.segment = segment
         # `temp_path` is the target output file path (in-place mode). We keep the
@@ -37,6 +37,7 @@ class SegmentDownloader:
         self.speed_limiter = speed_limiter
         self.proxy = proxy
         self.progress_cb = progress_cb
+        self.allow_range = allow_range
         self._cancelled = False
         self._paused = False
 
@@ -69,7 +70,7 @@ class SegmentDownloader:
                 return True
 
             try:
-                use_range = current_start > 0
+                use_range = bool(self.allow_range)
                 headers = {"Range": f"bytes={current_start}-{self.segment.end}"} if use_range else {}
                 proxies = {"http": self.proxy, "https": self.proxy} if self.proxy else None
 
@@ -85,12 +86,17 @@ class SegmentDownloader:
                 resp.raise_for_status()
 
                 cr = resp.headers.get("Content-Range", "")
-                if use_range and not cr:
-                    # Server ignored Range and would send from byte 0; restart this
-                    # segment from its beginning to avoid writing at wrong offsets.
-                    current_start = self.segment.start
-                    self.segment.downloaded = 0
-                    use_range = False
+                if use_range and not cr and resp.status_code == 200:
+                    # Server ignored Range and is sending the full body.
+                    if self.segment.start == 0:
+                        # Full-file segment: restart from beginning and accept the body.
+                        current_start = 0
+                        self.segment.downloaded = 0
+                        use_range = False
+                    else:
+                        # Subrange requested but server returned full body; cannot safely
+                        # continue this multi-segment layout.
+                        raise NoRangeSupportError("Server ignored Range header for partial segment")
                 elif use_range and cr:
                     try:
                         start = int(cr.split(" ")[1].split("-")[0])

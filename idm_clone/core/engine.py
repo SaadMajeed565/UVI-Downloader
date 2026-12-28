@@ -61,6 +61,7 @@ class DownloadTask:
         self._state_save_counter = 0
         self._segment_last_bytes = {}
         self._monitor_generation = 0
+        self._ranges_supported = True
 
     def session(self):
         if self._session is None:
@@ -129,11 +130,12 @@ class DownloadTask:
                 return
 
             supports_ranges = self._supports_ranges(info)
-            if not supports_ranges or self.total_size < self.MIN_SEGMENT_SIZE:
+            self._ranges_supported = bool(supports_ranges and self.total_size >= self.MIN_SEGMENT_SIZE)
+            if not self._ranges_supported:
                 self.segment_count = 1
 
             # Adaptive segment count for faster downloads on large files.
-            if supports_ranges:
+            if self._ranges_supported:
                 if self.total_size >= 100 * 1024 * 1024:
                     desired = 16
                 elif self.total_size >= 20 * 1024 * 1024:
@@ -282,6 +284,7 @@ class DownloadTask:
                     session=self.session(), speed_limiter=self._limiter,
                     proxy=self.proxy.url() if self.proxy and self.proxy.enabled else None,
                     progress_cb=self._on_segment_progress,
+                    allow_range=bool(self._ranges_supported),
                 )
                 self._segment_downloaders.append(dl)
                 futures[executor.submit(dl.run)] = (seg, dl)
@@ -334,6 +337,7 @@ class DownloadTask:
                     break
 
         if no_range_support:
+            self._ranges_supported = False
             self.segment_count = 1
             self._segment_downloaders.clear()
             self._pending_ranges.clear()
@@ -376,6 +380,7 @@ class DownloadTask:
                     session=self.session(), speed_limiter=self._limiter,
                     proxy=self.proxy.url() if self.proxy and self.proxy.enabled else None,
                     progress_cb=self._on_segment_progress,
+                    allow_range=bool(self._ranges_supported),
                 )
                 self._segment_downloaders.append(dl)
                 fallback_futures[executor.submit(dl.run)] = (seg, dl)
