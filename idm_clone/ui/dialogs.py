@@ -555,13 +555,14 @@ class AddUrlDialog(QDialog):
             return
 
         if dtype == "both":
-            self._apply_media(res.get("video"), None)
+            self._apply_media(res.get("video") or res.get("info"), res.get("presets"))
             self._kind = "both"
             self.tabs.setCurrentIndex(1)
             self.tabs.setVisible(True)
             self.start_btn.setEnabled(True)
             self._apply_playlist(res.get("playlist"))
-            self._load_formats()
+            if not res.get("presets"):
+                self._load_formats()
             self._set_status_line("Video and playlist detected")
             return
 
