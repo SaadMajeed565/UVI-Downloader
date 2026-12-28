@@ -105,7 +105,7 @@ class MediaDownloadTask:
             "retries": 10,
             "fragment_retries": 10,
             "file_access_retries": 5,
-            "concurrent_fragment_downloads": 4,
+            "concurrent_fragment_downloads": 8,
             "buffersize": 1024 * 64,
             "http_chunk_size": 10 * 1024 * 1024,
             "continuedl": True,
